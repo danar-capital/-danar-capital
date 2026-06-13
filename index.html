@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danar Capital — ابدأ رحلتك الاستثمارية الآمنة</title>
+  
+  <!-- الخطوط الرسمية الفاخرة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;650;700;800;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet font-display-swap">
+  
+  <!-- مكتبة Three.js ثلاثية الأبعاد -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dim: #8A6B2A;
+      --dark: #050A14;
+      --dark2: #0A1525;
+      --dark3: #0F1E35;
+      --text: #E8E8F0;
+      --text-dim: #8A9AB5;
+      --accent: #1A6EBD;
+      --accent2: #0D4A8A;
+      --emerald: #10B981;
+      --emerald-light: #34D399;
+      --rose: #F43F5E;
+    }
+
+    * { 
+      margin: 0; 
+      padding: 0; 
+      box-sizing: border-box; 
+    }
+
+    html { 
+      scroll-behavior: smooth; 
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    /* ── الخلفية ثلاثية الأبعاد ── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── غطاء التوهج الخلفي ── */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% -20%, rgba(201,168,76,0.06), transparent 70%),
+                  radial-gradient(circle at 10% 60%, rgba(26,110,189,0.04), transparent 50%),
+                  linear-gradient(to bottom, transparent, rgba(5,10,20,0.8));
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ── شريط التنقل العلوي ── */
+    nav {
+      position: fixed;
+      top: 0; width: 100%;
+      z-index: 100;
+      padding: 16px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(5,10,20,0.75);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 0 20px rgba(201,168,76,0.4);
+    }
+
+    .logo-text {
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 2.2px;
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -6px; right: 0;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--gold-light); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color: var(--dark) !important;
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-weight: 700 !important;
+      text-decoration: none;
+      box-shadow: 0 4px 15px rgba(201,168,76,0.3);
+      transition: transform 0.3s, box-shadow 0.3s !important;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(201,168,76,0.5) !important;
+    }
+
+    .burger-menu {
+      display: none;
+      cursor: pointer;
+      font-size: 24px;
+      background: none;
+      border: none;
+      color: var(--gold);
+    }
+
+    /* ── واجهة الجوال ── */
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 74px; left: 0; right: 0;
+      background: rgba(5,10,20,0.96);
+      backdrop-filter: blur(25px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+      padding: 30px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-pb: 12px;
+    }
+
+    /* ── واجهة العرض الرئيسية (HERO) ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      padding: 140px 5% 80px;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 900px;
+      animation: fadeUp 1.2s ease cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 50px;
+      padding: 8px 22px;
+      font-size: 0.82rem;
+      color: var(--gold-light);
+      margin-bottom: 35px;
+      font-weight: 650;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 8px; height: 8px;
+      background: var(--gold);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 6vw, 4.8rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #fff 20%, var(--gold-light) 65%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px rgba(201,168,76,0.25));
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.5vw, 1.12rem);
+      color: var(--text-dim);
+      line-height: 1.85;
+      max-width: 720px;
+      margin: 0 auto 40px;
+      font-weight: 400;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 75px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color: var(--dark);
+      padding: 15px 36px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      text-decoration: none;
+      box-shadow: 0 6px 25px rgba(201,168,76,0.35);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(201,168,76,0.55);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold-light);
+      padding: 15px 36px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background: rgba(201,168,76,0.05);
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(201,168,76,0.12);
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    /* ── بطاقات الإحصائيات الفخمة ── */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 20px;
+      padding: 24px 18px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(201,168,76,0.45);
+      transform: translateY(-5px);
+      background: rgba(201,168,76,0.06);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .stat-card:hover::before { opacity: 1; }
+
+    .stat-num {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      line-height: 1;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(201,168,76,0.4);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      font-weight: 550;
+      line-height: 1.4;
+    }
+
+    /* ── شريط قنوات التواصل الاجتماعي ── */
+    #social {
+      position: relative;
+      z-index: 2;
+      padding: 24px 5%;
+      background: rgba(10,21,37,0.65);
+      border-top: 1px solid rgba(201,168,76,0.12);
+      border-bottom: 1px solid rgba(201,168,76,0.12);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+    }
+
+    .social-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .social-label {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-left: 12px;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.3s;
+      border: 1px solid transparent;
+    }
+
+    .social-link.telegram { background: rgba(0,136,204,0.12); color: #29B6F6; border-color: rgba(0,136,204,0.25); }
+    .social-link.instagram { background: rgba(225,48,108,0.1); color: #F06292; border-color: rgba(225,48,108,0.2); }
+    .social-link.twitter { background: rgba(255,255,255,0.05); color: #E8E8F0; border-color: rgba(255,255,255,0.12); }
+    .social-link.snapchat { background: rgba(255,252,0,0.08); color: #FFFC00; border-color: rgba(255,252,0,0.2); }
+    .social-link.tiktok { background: rgba(0,242,234,0.08); color: #00F2EA; border-color: rgba(0,242,234,0.25); }
+
+    .social-link:hover { transform: translateY(-3px) scale(1.04); filter: brightness(1.15); }
+
+    /* ── الأقسام العامة ── */
+    section {
+      position: relative;
+      z-index: 2;
+      padding: 100px 5%;
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.25);
+      color: var(--gold);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 16px;
+      border-radius: 50px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      margin-bottom: 18px;
+      line-height: 1.25;
+    }
+
+    .section-title span {
+      background: linear-gradient(90deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-desc {
+      color: var(--text-dim);
+      font-size: 0.96rem;
+      line-height: 1.9;
+      max-width: 650px;
+    }
+
+    /* ── قسم من نحن (ABOUT) ── */
+    #about {
+      background: rgba(10,21,37,0.35);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 70px;
+      align-items: center;
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    .about-visual {
+      position: relative;
+      height: 440px;
+    }
+
+    .about-3d-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      background: linear-gradient(135deg, var(--dark2), var(--dark3));
+      border: 1px solid rgba(201,168,76,0.18);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201,168,76,0.15);
+    }
+
+    .about-3d-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .year-badge {
+      position: absolute;
+      bottom: -20px;
+      left: 40px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+      color: var(--dark);
+      padding: 16px 28px;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 30px rgba(201,168,76,0.45);
+      z-index: 2;
+    }
+
+    .year-badge .year { font-size: 2rem; line-height: 1; }
+
+    .about-text { padding-right: 10px; }
+    .about-text .section-desc { margin-bottom: 28px; }
+
+    .about-highlight {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .about-highlight-icon {
+      width: 44px; height: 44px;
+      min-width: 44px;
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+
+    .about-highlight h4 {
+      font-size: 0.94rem;
+      font-weight: 750;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .about-highlight p {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      line-height: 1.65;
+    }
+
+    /* ── قسم الحاسبة التفاعلية (CALCULATOR) ── */
+    #calculator {
+      background: transparent;
+    }
+
+    .calculator-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+    .calculator-header .section-desc { margin: 0 auto; }
+
+    .calc-box {
+      background: linear-gradient(135deg, var(--dark2), var(--dark3));
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 28px;
+      padding: 40px;
+      max-width: 850px;
+      margin: 0 auto;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+      position: relative;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+      margin-bottom: 35px;
+    }
+
+    .calc-control {
+      display: flex;
+      flex-col: column;
+      flex-direction: column;
+    }
+
+    .calc-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .calc-amount-val {
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+
+    .calc-range {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      outline: none;
+      height: 6px;
+      border-radius: 10px;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    .calc-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 10px var(--gold);
+      transition: transform 0.2s;
+    }
+    .calc-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+    .calc-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .calc-tab {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .calc-tab:hover {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+    }
+
+    .calc-tab.active-safe {
+      background: rgba(16,185,129,0.12);
+      border-color: var(--emerald);
+      color: var(--emerald-light);
+    }
+
+    .calc-tab.active-balanced {
+      background: rgba(201,168,76,0.12);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .calc-tab.active-aggressive {
+      background: rgba(244,63,94,0.12);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+
+    .calc-results {
+      background: rgba(5,10,20,0.5);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      text-align: center;
+    }
+
+    .res-col {
+      border-left: 1px solid rgba(255,255,255,0.06);
+    }
+    .res-col:last-child { border-left: none; }
+
+    .res-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .res-value {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .res-value.profit { color: var(--emerald-light); text-shadow: 0 0 15px rgba(16,185,129,0.35); }
+    .res-value.risk { color: var(--rose); }
+    .res-value.shield { color: var(--gold-light); }
+
+    .calc-strategy-desc {
+      margin-top: 25px;
+      padding: 15px 20px;
+      background: rgba(201,168,76,0.05);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .calc-strategy-desc p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    /* ── خدماتنا (SERVICES) ── */
+    #services { background: transparent; }
+
+    .services-header { text-align: center; margin-bottom: 60px; }
+    .services-header .section-desc { margin: 0 auto; }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 1050px;
+      margin: 0 auto 50px;
+    }
+
+    .service-card {
+      background: rgba(10,21,37,0.7);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 24px;
+      padding: 38px 34px;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 60%; height: 100%;
+      background: radial-gradient(ellipse at top right, rgba(201,168,76,0.05), transparent 70%);
+      pointer-events: none;
+    }
+
+    .service-card:hover {
+      border-color: rgba(201,168,76,0.38);
+      transform: translateY(-6px);
+      box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+    }
+
+    .service-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, rgba(201,168,76,0.18), rgba(201,168,76,0.05));
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 20px rgba(201,168,76,0.15);
+    }
+
+    .service-card h3 {
+      font-size: 1.1rem;
+      font-weight: 850;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .service-card p {
+      font-size: 0.86rem;
+      color: var(--text-dim);
+      line-height: 1.85;
+    }
+
+    .service-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.25);
+      color: var(--emerald-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 50px;
+      margin-top: 18px;
+    }
+
+    .services-note {
+      text-align: center;
+      padding: 20px 30px;
+      background: rgba(16,185,129,0.06);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 16px;
+      max-width: 550px;
+      margin: 0 auto;
+      color: var(--emerald-light);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* ── شركاؤنا (PARTNERS) ── */
+    #partners {
+      background: rgba(10,21,37,0.55);
+      text-align: center;
+    }
+
+    .partners-header { margin-bottom: 55px; }
+    .partners-header .section-desc { margin: 0 auto; }
+
+    .partner-card {
+      max-width: 540px;
+      margin: 0 auto;
+      background: rgba(15,30,53,0.85);
+      border: 1px solid rgba(201,168,76,0.22);
+      border-radius: 28px;
+      padding: 50px 40px;
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+    }
+
+    .partner-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: 50%;
+      transform: translateX(-50%);
+      width: 200%; height: 200%;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .partner-logo-area {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      font-weight: 950;
+      color: #fff;
+      margin: 0 auto 22px;
+      box-shadow: 0 10px 30px rgba(26,110,189,0.45);
+      letter-spacing: -1px;
+      font-style: italic;
+    }
+
+    .partner-name {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .partner-sub {
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      margin-bottom: 26px;
+      line-height: 1.75;
+    }
+
+    .partner-tag {
+      display: inline-block;
+      background: rgba(26,110,189,0.15);
+      border: 1px solid rgba(26,110,189,0.3);
+      color: #64B5F6;
+      font-size: 0.75rem;
+      font-weight: 650;
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 30px;
+    }
+
+    /* ── المحفظة الاستثمارية (PORTFOLIO) ── */
+    #portfolio { background: transparent; }
+
+    .portfolio-header { text-align: center; margin-bottom: 60px; }
+    .portfolio-header .section-desc { margin: 0 auto; }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 1050px;
+      margin: 0 auto 50px;
+    }
+
+    .portfolio-feature {
+      background: rgba(10,21,37,0.7);
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: 24px;
+      padding: 34px 28px;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .portfolio-feature:hover {
+      border-color: rgba(201,168,76,0.32);
+      transform: translateY(-5px);
+      box-shadow: 0 22px 45px rgba(0,0,0,0.35);
+    }
+
+    .portfolio-feature .ico {
+      font-size: 2.3rem;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .portfolio-feature h4 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .portfolio-feature p {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.75;
+    }
+
+    .portfolio-cta {
+      text-align: center;
+    }
+
+    /* ── تحذير المخاطر الصارم ── */
+    .disclaimer {
+      position: relative;
+      z-index: 2;
+      padding: 24px 5%;
+      background: rgba(244,63,94,0.06);
+      border-top: 1px solid rgba(244,63,94,0.18);
+      border-bottom: 1px solid rgba(244,63,94,0.18);
+      text-align: center;
+    }
+
+    .disclaimer p {
+      font-size: 0.76rem;
+      color: rgba(244,113,133,0.85);
+      max-width: 850px;
+      margin: 0 auto;
+      line-height: 1.8;
+      font-weight: 550;
+    }
+
+    /* ── التذييل (FOOTER) ── */
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 70px 5% 40px;
+      background: rgba(5,10,20,0.95);
+      border-top: 1px solid rgba(201,168,76,0.15);
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 50px;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+    }
+
+    .footer-brand .logo-text { font-size: 1.35rem; margin-bottom: 14px; display: block; }
+    .footer-brand p {
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      max-width: 300px;
+      line-height: 1.75;
+    }
+
+    .footer-links h5 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--gold-light);
+      margin-bottom: 18px;
+    }
+
+    .footer-links ul { list-style: none; }
+    .footer-links li { margin-bottom: 12px; }
+    .footer-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 0.83rem;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--gold-light); }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+
+    /* ── حركات التحميل السلسة ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(35px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── التوافقية والتجاوب ── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .burger-menu { display: block; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .about-visual { height: 320px; margin-bottom: 25px; }
+      .calc-grid { grid-template-columns: 1fr; gap: 24px; }
+      .results-grid { grid-template-columns: 1fr; gap: 15px; }
+      .res-col { border-left: none; border-bottom: 1px solid rgba(255,255,255,0.05); padding-pb: 15px; }
+      .res-col:last-child { border-bottom: none; padding-pb: 0; }
+      .services-grid { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; gap: 35px; }
+    }
+
+    /* ── الجزيئات الذهبية العائمة (Particles) ── */
+    .particle {
+      position: fixed;
+      width: 2px; height: 2px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      animation: float-up linear infinite;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(0) scale(0); }
+      12% { opacity: 0.65; }
+      88% { opacity: 0.25; }
+      100% { opacity: 0; transform: translateY(-100vh) scale(2.2); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Canvas Background -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-overlay"></div>
+
+  <!-- NAVIGATION HEADER -->
+  <nav>
+    <a href="#hero" class="logo">
+      <div class="logo-icon">💎</div>
+      <span class="logo-text">DANAR CAPITAL</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#hero">الرئيسية</a></li>
+      <li><a href="#about">من نحن</a></li>
+      <li><a href="#calculator">حاسبة الاستثمار</a></li>
+      <li><a href="#services">خدماتنا</a></li>
+      <li><a href="#portfolio">المحفظة الاستثمارية</a></li>
+      <li><a href="https://link-pso.xtb.com/pso/FaECo" target="_blank" class="nav-cta">افتح حساب تداول</a></li>
+    </ul>
+    <button class="burger-menu" id="drawer-toggle" aria-label="أشرطة التحكم القابلة للطي">☰</button>
+  </nav>
+
+  <!-- Mobile Drawer Menu -->
+  <div class="mobile-drawer" id="mobile-drawer-menu">
+    <a href="#hero" class="drawer-link">الرئيسية</a>
+    <a href="#about" class="drawer-link">من نحن</a>
+    <a href="#calculator" class="drawer-link">حاسبة الاستثمار</a>
+    <a href="#services" class="drawer-link">خدماتنا</a>
+    <a href="#portfolio" class="drawer-link">المحفظة الاستثمارية</a>
+    <a href="https://link-pso.xtb.com/pso/FaECo" target="_blank" class="nav-cta" style="text-align: center; margin-top: 10px;">افتح حساب تداول</a>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section id="hero">
+    <div class="hero-content">
+      <div class="hero-badge">خبرة خليجية موثوقة في الأسواق المالية منذ 2018</div>
+      <h1 class="hero-title">ابدأ رحلتك<br>الاستثمارية الآمنة</h1>
+      <p class="hero-sub">
+        تداول بوعي وبمنهجية انضباط صارمة. طاقم من الخبراء الخليجيين يقود صفقات الفوركس والأسواق العالمية، نقدّم توصيات يومية، برامج تعليمية من التأسيس حتى الاحتراف بأسلوب عملي، ومحافظ استثمارية مؤمنة ضد التقلبات الشديدة.
+      </p>
+      <div class="hero-btns">
+        <a href="https://t.me/Danarcapital" target="_blank" class="btn-primary">✈️ القناة العامة على Telegram</a>
+        <a href="#about" class="btn-ghost">تعرف على Danar Capital</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="stat-num">2018+</div>
+          <div class="stat-label">سنة الانطلاق والخبرة</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1000+</div>
+          <div class="stat-label">متابع ومستثمر نشط</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">متعدد</div>
+          <div class="stat-label">تداول متعدد الأصول</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">صارمة</div>
+          <div class="stat-label">إدارة مخاطر عملية</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL BAR -->
+  <div id="social">
+    <div class="social-inner">
+      <span class="social-label">تابع قنواتنا الرسمية:</span>
+      <a href="https://www.instagram.com/danarcapital/" target="_blank" class="social-link instagram">📸 Instagram</a>
+      <a href="https://x.com/Danar_Capital" target="_blank" class="social-link twitter">✕ X (Twitter)</a>
+      <a href="https://t.me/Danarcapital" target="_blank" class="social-link telegram">✈️ Telegram</a>
+      <a href="https://www.snapchat.com/@danar_capital" target="_blank" class="social-link snapchat">👻 Snapchat</a>
+      <a href="https://www.tiktok.com/@danar.capital" target="_blank" class="social-link tiktok">🎵 TikTok</a>
+    </div>
+  </div>
+
+  <!-- ABOUT SECTION -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-3d-box">
+          <canvas id="about-canvas"></canvas>
+        </div>
+        <div class="year-badge">
+          <div class="year">2018</div>
+          سنة التأسيس
+        </div>
+      </div>
+      <div class="about-text reveal">
+        <span class="section-tag">من نحن</span>
+        <h2 class="section-title">خبرة خليجية ممتدة في <span>إدارة الاستثمارات</span> والتداول</h2>
+        <p class="section-desc">
+          عام 2018، انطلقت Danar Capital كفريق خليجي متكامل محترف في قراءة وتحديد اتجاهات الأسواق العالمية. هدفنا ترسيخ نموذج ناضج يمنح صغار وكبار المستثمرين حماية غير قابلة للتفريط لأموالهم.
+        </p>
+        <p class="section-desc" style="margin-top:12px">
+          لم نكن يوماً مجرد واجهة تتبع الشروحات الأكاديمية النظرية، بل متداولين واجهنا شتى سيناريوهات هبوط وصعود الأسواق ونفذنا آلاف العمليات الناجحة، ما مكننا من صياغة إطار عمل مرن يجمع بين العائد المرضي والأمان التام.
+        </p>
+
+        <div style="margin-top:30px">
+          <div class="about-highlight">
+            <div class="about-highlight-icon">📊</div>
+            <div>
+              <h4>منهج عملي وواقعي</h4>
+              <p>نقدّم توصيات ودروساً مبنية على تحليل حقيقي وتجربة فعلية مستمرة في السوق</p>
+            </div>
+          </div>
+          <div class="about-highlight">
+            <div class="about-highlight-icon">🛡️</div>
+            <div>
+              <h4>إدارة مخاطر صارمة</h4>
+              <p>نحافظ على رأس مال المستثمرين من خلال حدود خسارة وتأمين محدد مسبقاً</p>
+            </div>
+          </div>
+          <div class="about-highlight">
+            <div class="about-highlight-icon">🌍</div>
+            <div>
+              <h4>تداول متعدد الأصول</h4>
+              <p>نستهدف الذهب، النفط، المؤشرات، والعملات لإيجاد تنوع مثالي للمخاطر</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE INVESTMENT CALCULATOR -->
+  <section id="calculator">
+    <div class="calculator-header reveal">
+      <span class="section-tag">أدوات التخطيط الذكي</span>
+      <h2 class="section-title">حاسبة <span>العوائد والمخاطر</span> التقديرية</h2>
+      <p class="section-desc">
+        احسب الأرباح المتوقعة وحد وقف الخسارة الكلي تماشياً مع معايير التأمين الصارمة التي نطبقها في تداول المحافظ الخاصة بنا.
+      </p>
+    </div>
+
+    <div class="calc-box reveal">
+      <div class="calc-grid">
+        <div class="calc-control">
+          <div class="calc-label">
+            <span>المبلغ الاستثماري (USD):</span>
+            <span class="calc-amount-val" id="calc-amount-text">$5,000</span>
+          </div>
+          <input type="range" min="500" max="50000" step="500" value="5000" class="calc-range" id="calc-range-slider">
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-dim); margin-top: 8px;">
+            <span>$500</span>
+            <span>$50,000+</span>
+          </div>
+        </div>
+
+        <div class="calc-control">
+          <div class="calc-label">مستوى الإستراتيجية والمخاطرة:</div>
+          <div class="calc-tabs">
+            <button class="calc-tab" id="tab-safe">🔒 منخفض المخاطر</button>
+            <button class="calc-tab" id="tab-balanced">⚖️ متوازن</button>
+            <button class="calc-tab" id="tab-aggressive">⚡ نمو سريع وجريء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-results">
+        <div class="results-grid">
+          <div class="res-col">
+            <div class="res-title">الأرباح الشهرية التقديرية</div>
+            <div class="res-value profit" id="res-profit">$300 - $600</div>
+          </div>
+          <div class="res-col">
+            <div class="res-title">حد وقف الخسارة الأقصى (الستوب الكلي)</div>
+            <div class="res-value risk" id="res-risk">$350</div>
+          </div>
+          <div class="res-col">
+            <div class="res-title">بروتوكول التأمين والحفظ</div>
+            <div class="res-value shield" id="res-insurance">فعال بشكل كامل</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-strategy-desc">
+        <span style="font-size: 1.4rem;">💡</span>
+        <div>
+          <h4 style="font-size: 0.84rem; font-weight: 800; color: var(--gold-light); margin-bottom: 4px;">توزيع منهجي لإدارة الصفقة:</h4>
+          <p id="calc-strategy-text">وصف الخيار المحافظ والمتوازن لحفظ وتأمين الحساب.</p>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:30px; border-top:1px solid rgba(255,255,255,0.06); padding-top:20px; flex-wrap:wrap; gap:15px;">
+        <p style="font-size: 0.72rem; color: var(--text-dim); max-width: 500px; line-height: 1.6;">
+          * الحسابات المذكورة هي تقديرات تعتمد على العوائد السابقة المحققة لفريق التداول منذ سنة 2018. تداول بحكمة وبحدود وعي كاملة بتقلبات السوق الكبيرة.
+        </p>
+        <a href="https://t.me/Danarcapital" target="_blank" class="btn-primary" style="padding: 10px 24px; font-size: 0.85rem;">تواصل لتفعيل الإستراتيجية</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES SECTION -->
+  <section id="services">
+    <div class="services-header reveal">
+      <span class="section-tag">خدماتنا</span>
+      <h2 class="section-title">نغطي كافة <span>احتياجات التداول</span> باحترافية</h2>
+      <p class="section-desc">
+        بنينا أربعة حلول متكاملة تمنح المتداول العربي في الأسواق العالمية الإرشاد الحقيقي والبيئة المستقرة مجاناً بالكامل.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">📈</div>
+        <h3>توصيات في الأسواق العالمية (بيع وشراء)</h3>
+        <p>صفقات مدروسة بعناية متناهية تشمل مستويات الدخول والأهداف الدقيقة وتعديلات مستمرة حسب تحركات صانع السوق.</p>
+        <div class="service-free">✓ مجاني بالكامل</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🎓</div>
+        <h3>أكاديمية التعليم والتدريب للجميع</h3>
+        <p>نوافق مسارك التدريبي خطوة بخطوة؛ لشرح أساسيات الشارت وبناء السيكولوجية الرزينة للسيطرة على انفعالات المتداول.</p>
+        <div class="service-free">✓ مجاني بالكامل</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">💼</div>
+        <h3>محافظ استثمارية آمنة ومُدارة</h3>
+        <p>صُممت محافظ النخبة بضمانات قوية وإدارة احترافية لحفظ الفائض المالي للأفراد والكيانات وتنميته هادئاً.</p>
+        <div class="service-free">✓ مجاني بالكامل</div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">📡</div>
+        <h3>التحليل الفني والبثوث المباشرة</h3>
+        <p>تفسير سلوكيات الذهب ومؤشر داو جونز يومياً والاندماج في بثوث التداول الحي الفوري لفتح صفقاتنا معك مباشرة.</p>
+        <div class="service-free">✓ مجاني بالكامل</div>
+      </div>
+    </div>
+
+    <div class="services-note reveal">
+      🎉 جميع هذه الخدمات مجانية بالكامل ونحقق عوائد مستدامة — <a href="https://t.me/Danarcapital" target="_blank" style="color:#5CCA82;text-decoration:underline; font-weight:800;">تواصل فوراً عبر Telegram للبدء</a>
+    </div>
+  </section>
+
+  <!-- PARTNERS SECTION -->
+  <section id="partners">
+    <div class="partners-header reveal">
+      <span class="section-tag">شركاء النجاح</span>
+      <h2 class="section-title">شريكنا الاستراتيجي المعتمد لضمان <span>أعلى أمان</span></h2>
+      <p class="section-desc">نوجه استثماراتنا عبر كبار الوسطاء الماليين الحاصلين على تراخيص خليجية وعالمية عريقة.</p>
+    </div>
+
+    <div class="partner-card reveal">
+      <div class="partner-logo-area">XTB</div>
+      <h3 class="partner-name">شركة XTB العالمية</h3>
+      <div class="partner-tag">تأسست عام 2002 — مرخصة ومدرجة بالبورصة</div>
+      <p class="partner-sub">
+        تُعد XTB من الرواد المعتمدين في تقديم بيئة التداول الأسرع وسيولة فائقة، مما يمنح عملاءنا دقة تنفيذ مطلقة وسحب وإيداع شديد السلاسة.
+      </p>
+      <a href="https://link-pso.xtb.com/pso/FaECo" target="_blank" class="btn-primary" style="display:inline-flex; justify-content:center; width:100%">🚀 قم بفتح حساب تداول رسمي مع XTB</a>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO SECTION -->
+  <section id="portfolio">
+    <div class="portfolio-header reveal">
+      <span class="section-tag">بروتوكول الأمان</span>
+      <h2 class="section-title">المحفظة الاستثمارية <span>المحصنة ضد التموجات</span></h2>
+      <p class="section-desc">تحكم صارم وهندسة عقود متقدمة تهدف لحفظ رأس مالك من الهبوط غير المنضبط.</p>
+    </div>
+
+    <div class="portfolio-grid">
+      <div class="portfolio-feature reveal">
+        <span class="ico">🔒</span>
+        <h4>وقف الحسارة الكلي للمحفظة</h4>
+        <p>تحديد سقف هبوط أقصى صارم لكل محفظة لا يتم تجاوزه في أسوأ حالات تذبذب الأسواق.</p>
+      </div>
+      <div class="portfolio-feature reveal text-center">
+        <span class="ico">🛡️</span>
+        <h4>ضمان وتأمين الخسائر المالي</h4>
+        <p>نظام تأمين استباقي يمنح الموازنات المالية الدعم الدائم لمنع انعكاسات السوق القاسية.</p>
+      </div>
+      <div class="portfolio-feature reveal">
+        <span class="ico">⭐</span>
+        <h4>بيئة تداول تطلعية بالغة الأمان</h4>
+        <p>معايير عالية من الشفافية تبين نسبة التداولات والحسابات والتقييمات دورياً وبدقة.</p>
+      </div>
+      <div class="portfolio-feature reveal">
+        <span class="ico">🌐</span>
+        <h4>تداول متنوع على سلة الأصول</h4>
+        <p>توزيع السيولة النقدية بدقة في الذهب والمؤشرات لتفادي تركيز المخاطرة بصفقة واحدة.</p>
+      </div>
+      <div class="portfolio-feature reveal">
+        <span class="ico">📈</span>
+        <h4>عوائد نمو تراكمي مستدام</h4>
+        <p>نهج تداولات مدروس بالاستناد إلى مصلحة المدى البعيد مستغلاً خصائص الفائدة المركبة.</p>
+      </div>
+      <div class="portfolio-feature reveal">
+        <span class="ico">👥</span>
+        <h4>إشراف طاقم خبراء خليجي</h4>
+        <p>قراراتك المالية يساندها فريق متميز متواجد على الأرض يتمتع بخبرة حقيقية منذ 2018.</p>
+      </div>
+    </div>
+
+    <div class="portfolio-cta reveal">
+      <a href="https://t.me/+d3WQ547N7FdiYWQ0" target="_blank" class="btn-primary">📊 استعرض النتائج وبيانات المحفظة الحية</a>
+    </div>
+  </section>
+
+  <!-- RISK WARNING -->
+  <div class="disclaimer">
+    <p>⚠️ تنبيه وإخلاء مسؤولية: تداولات عقود الخصومات والمبادلات (CFDs) والعملات الأجنبية (Forex) تشتمل على مستويات عالية من المخاطرة. يجب عدم استثمار مدخرات الحياة الأساسية وتولية الفهم الكافي لكافة المخاطر الحافة قبل اتخاذ أي تدابير استثمارية.</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-text">DANAR CAPITAL</span>
+        <p>طاقم استثمارات خليجي مستقل، يعمل لتثبيت أصول وقواعد التداول الرشيد وحماية المستثمر منذ سنة 2018.</p>
+      </div>
+      
+      <div class="footer-links">
+        <h5>تنقل سريع</h5>
+        <ul>
+          <li><a href="#hero">الرئيسية</a></li>
+          <li><a href="#about">من نحن</a></li>
+          <li><a href="#calculator">حاسبة الاستثمار</a></li>
+          <li><a href="#services">خدماتنا</a></li>
+          <li><a href="#portfolio">المحفظة الاستثمارية</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h5>تواصل ودعم</h5>
+        <ul>
+          <li><a href="https://t.me/Danarcapital" target="_blank">✈️ Telegram للخدمات</a></li>
+          <li><a href="https://www.instagram.com/danarcapital/" target="_blank">📸 Instagram الرسمي</a></li>
+          <li><a href="https://x.com/Danar_Capital" target="_blank">✕ منصة X (تويتر)</a></li>
+          <li><a href="https://www.snapchat.com/@danar_capital" target="_blank">👻 سناب شات</a></li>
+          <li><a href="https://www.tiktok.com/@danar.capital" target="_blank">🎵 تيك توك</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links">
+        <h5>الوسطاء الموصى بهم</h5>
+        <ul>
+          <li><a href="https://link-pso.xtb.com/pso/FaECo" target="_blank">🚀 افتح حسابك التداولي مع XTB</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>© 2026 Danar Capital. جميع الحقوق محفوظة لفريق التداول والاستثمار البرمجية.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ═══════════════════════════════════════
+    // THREE.JS الخلفية ثلاثية الأبعاد الدوارة
+    // ═══════════════════════════════════════
+    const canvas = document.getElementById('bg-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 0, 42);
+
+    // المواد المخصصة الفاخرة
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xC9A84C,
+      metalness: 0.95,
+      roughness: 0.1,
+      emissive: 0x3A2A10,
+      emissiveIntensity: 0.45
+    });
+
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x1A3A6A,
+      metalness: 0.8,
+      roughness: 0.25,
+      emissive: 0x0A1A40,
+      emissiveIntensity: 0.3
+    });
+
+    const shapes = [];
+
+    // جزيئات الأشكال الهندسية الساطعة
+    for (let i = 0; i < 9; i++) {
+      const geo = new THREE.IcosahedronGeometry(Math.random() * 1.5 + 0.6, 0);
+      const mat = i % 2 === 0 ? goldMat : darkMat;
+      const mesh = new THREE.Mesh(geo, mat);
+      
+      mesh.position.set(
+        (Math.random() - 0.5) * 80,
+        (Math.random() - 0.5) * 80,
+        (Math.random() - 0.5) * 30 - 10
+      );
+      mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+      
+      mesh.userData = {
+        rotSpeed: { x: (Math.random() - 0.5) * 0.005, y: (Math.random() - 0.5) * 0.005, z: (Math.random() - 0.5) * 0.003 },
+        floatSpeed: Math.random() * 0.003 + 0.001,
+        floatOffset: Math.random() * Math.PI * 2
+      };
+      scene.add(mesh);
+      shapes.push(mesh);
+    }
+
+    // عقدة توروس (Torus Knot) ثلاثية الأبعاد
+    for (let i = 0; i < 4; i++) {
+      const geo = new THREE.TorusKnotGeometry(Math.random() * 0.8 + 0.5, 0.1, 64, 8, 2, 3);
+      const mesh = new THREE.Mesh(geo, goldMat);
+      mesh.position.set(
+        (Math.random() - 0.5) * 60,
+        (Math.random() - 0.5) * 60,
+        (Math.random() - 0.5) * 20 - 15
+      );
+      mesh.userData = {
+        rotSpeed: { x: 0.002, y: 0.004, z: 0.002 },
+        floatSpeed: 0.002,
+        floatOffset: Math.random() * Math.PI * 2
+      };
+      scene.add(mesh);
+      shapes.push(mesh);
+    }
+
+    // الإضاءة التفاعلية في الفراغ
+    const ambientLight = new THREE.AmbientLight(0x111122, 2.5);
+    scene.add(ambientLight);
+
+    const goldLight = new THREE.PointLight(0xC9A84C, 3.5, 85);
+    goldLight.position.set(20, 20, 20);
+    scene.add(goldLight);
+
+    const blueLight = new THREE.PointLight(0x1A4ACD, 2.5, 85);
+    blueLight.position.set(-20, -10, 15);
+    scene.add(blueLight);
+
+    // شبكة النجوم والجزئيات الفضائية المضيئة
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 350;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount * 3; i++) {
+      starPositions[i] = (Math.random() - 0.5) * 200;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xC9A84C, size: 0.16, transparent: true, opacity: 0.6 });
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    // الشبكة التطلعية السفلية لمنح الإحساس بالقاع الاستثماري
+    const gridHelper = new THREE.GridHelper(100, 20, 0x1A3060, 0x0A1A40);
+    gridHelper.position.y = -25;
+    gridHelper.rotation.x = 0.08;
+    scene.add(gridHelper);
+
+    // ملاحقة وتفاعل حركة الماوس
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      const t = Date.now() * 0.001;
+
+      shapes.forEach(mesh => {
+        mesh.rotation.x += mesh.userData.rotSpeed.x;
+        mesh.rotation.y += mesh.userData.rotSpeed.y;
+        mesh.rotation.z += mesh.userData.rotSpeed.z;
+        mesh.position.y += Math.sin(t * mesh.userData.floatSpeed + mesh.userData.floatOffset) * 0.015;
+      });
+
+      stars.rotation.y += 0.00015;
+
+      // كاميرا سلاسة Parallax
+      camera.position.x += (mouseX * 4 - camera.position.x) * 0.03;
+      camera.position.y += (-mouseY * 3 - camera.position.y) * 0.03;
+      camera.lookAt(0, 0, 0);
+
+      goldLight.position.x = Math.sin(t * 0.4) * 30;
+      goldLight.position.y = Math.cos(t * 0.25) * 20;
+
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    // ═══════════════════════════════════════
+    // ABOUT CANVAS مجسم ثلاثي الأبعاد خاص بقسم من نحن
+    // ═══════════════════════════════════════
+    const aboutCanvas = document.getElementById('about-canvas');
+    const aboutRenderer = new THREE.WebGLRenderer({ canvas: aboutCanvas, antialias: true, alpha: true });
+    aboutRenderer.setPixelRatio(window.devicePixelRatio);
+
+    const aboutScene = new THREE.Scene();
+    const aboutCamera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+    aboutCamera.position.z = 5.2;
+
+    const aGoldMat = new THREE.MeshStandardMaterial({ color: 0xC9A84C, metalness: 0.95, roughness: 0.05, emissive: 0x3A1F00, emissiveIntensity: 0.4 });
+    const aWireMat = new THREE.MeshStandardMaterial({ color: 0x4A80C0, metalness: 0.8, roughness: 0.1, wireframe: true, transparent: true, opacity: 0.45 });
+
+    const mainGeo = new THREE.IcosahedronGeometry(1.5, 1);
+    const mainMesh = new THREE.Mesh(mainGeo, aGoldMat);
+    aboutScene.add(mainMesh);
+
+    const wireGeo = new THREE.IcosahedronGeometry(1.9, 1);
+    const wireMesh = new THREE.Mesh(wireGeo, aWireMat);
+    aboutScene.add(wireMesh);
+
+    const innerGeo = new THREE.OctahedronGeometry(0.7);
+    const innerMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, metalness: 1, roughness: 0, emissive: 0xC9A84C, emissiveIntensity: 1 });
+    const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+    aboutScene.add(innerMesh);
+
+    const aLight1 = new THREE.PointLight(0xC9A84C, 5.5, 20);
+    aLight1.position.set(4, 4, 4);
+    aboutScene.add(aLight1);
+
+    const aLight2 = new THREE.PointLight(0x1A4ACD, 3.5, 20);
+    aLight2.position.set(-4, -2, 3);
+    aboutScene.add(aLight2);
+
+    aboutScene.add(new THREE.AmbientLight(0x111122, 2.5));
+
+    function resizeAbout() {
+      const box = aboutCanvas.parentElement;
+      const w = box.clientWidth, h = box.clientHeight;
+      aboutRenderer.setSize(w, h);
+      aboutCamera.aspect = w / h;
+      aboutCamera.updateProjectionMatrix();
+    }
+    resizeAbout();
+
+    function animateAbout() {
+      requestAnimationFrame(animateAbout);
+      const t = Date.now() * 0.001;
+      mainMesh.rotation.x = t * 0.35;
+      mainMesh.rotation.y = t * 0.55;
+      wireMesh.rotation.x = -t * 0.22;
+      wireMesh.rotation.y = t * 0.42;
+      innerMesh.rotation.x = t * 0.85;
+      innerMesh.rotation.z = t * 0.65;
+      
+      aLight1.position.x = Math.sin(t) * 5;
+      aLight1.position.y = Math.cos(t * 0.7) * 4;
+      aboutRenderer.render(aboutScene, aboutCamera);
+    }
+    animateAbout();
+
+    // ═══════════════════════════════════════
+    // أحداث تغيير الحجم والشاشات التفاعلية
+    // ═══════════════════════════════════════
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      resizeAbout();
+    });
+
+    // ═══════════════════════════════════════
+    // ميزة SCROLL REVEAL ظهور العناصر التباطئي
+    // ═══════════════════════════════════════
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ═══════════════════════════════════════
+    // الجزيئات الذهبية المتطايرة (Floating Particles)
+    // ═══════════════════════════════════════
+    function spawnParticle() {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.bottom = '0';
+      p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      p.style.animationDelay = '0s';
+      p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+      p.style.opacity = '0';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 18000);
+    }
+    setInterval(spawnParticle, 650);
+
+    // ═══════════════════════════════════════
+    // حاسبة العوائد التفاعلية العبقرية
+    // ═══════════════════════════════════════
+    const rangeSlider = document.getElementById('calc-range-slider');
+    const amountText = document.getElementById('calc-amount-text');
+    
+    const profitText = document.getElementById('res-profit');
+    const riskText = document.getElementById('res-risk');
+    const insuranceText = document.getElementById('res-insurance');
+    const strategyText = document.getElementById('calc-strategy-text');
+
+    const tabSafe = document.getElementById('tab-safe');
+    const tabBalanced = document.getElementById('tab-balanced');
+    const tabAggressive = document.getElementById('tab-aggressive');
+
+    let currentRisk = 'balanced';
+
+    const strategyDescriptions = {
+      safe: "تعتمد الإستراتيجية المحافظة على عقد تداول آمن جداً برافعة مالية بالغة التحفظ، تسعى بالمرتبة الأولى للحماية القاطعة لرأس الحساب ثم تحقيق مكاسب هادئة تراكمية ممتازة.",
+      balanced: "توازن نموذجي وعميق في الإدارة المالية؛ يتم اقتناص الصفقات الفنية على الفوركس والمؤشرات بنسبة تراجع غاية في الدقة ونظام حماية ومطابقة دورية.",
+      aggressive: "نمو فائق السرعة عبر استهداف السكالبينج اللحظي السريع، صممت لذوي الملاءة المالية والباحثين عن الاستفادة اللحظية القصوى من تغيرات عقبات السوق المعقدة."
+    };
+
+    function updateCalculator() {
+      const capital = parseInt(rangeSlider.value);
+      amountText.innerText = '$' + capital.toLocaleString();
+
+      let minProfitPercent = 6;
+      let maxProfitPercent = 12;
+      let lossPercent = 7;
+      let insuranceOption = "فعال بالكامل (ضد الانزلاق الفني)";
+
+      if (currentRisk === 'safe') {
+        minProfitPercent = 3;
+        maxProfitPercent = 5;
+        lossPercent = 3;
+        insuranceOption = "مؤمن بالكامل (عقد فئة أ)";
+        
+        tabSafe.className = "calc-tab active-safe";
+        tabBalanced.className = "calc-tab";
+        tabAggressive.className = "calc-tab";
+      } else if (currentRisk === 'balanced') {
+        minProfitPercent = 6;
+        maxProfitPercent = 12;
+        lossPercent = 7;
+        insuranceOption = "فعال بالكامل (ضد التموج الحاد)";
+
+        tabSafe.className = "calc-tab";
+        tabBalanced.className = "calc-tab active-balanced";
+        tabAggressive.className = "calc-tab";
+      } else if (currentRisk === 'aggressive') {
+        minProfitPercent = 15;
+        maxProfitPercent = 25;
+        lossPercent = 18;
+        insuranceOption = "مخاطرة ديناميكية (توصية مراقبة)";
+
+        tabSafe.className = "calc-tab";
+        tabBalanced.className = "calc-tab";
+        tabAggressive.className = "calc-tab active-aggressive";
+      }
+
+      const minProfit = Math.round((capital * minProfitPercent) / 100);
+      const maxProfit = Math.round((capital * maxProfitPercent) / 100);
+      const riskAmount = Math.round((capital * lossPercent) / 100);
+
+      profitText.innerText = `$${minProfit.toLocaleString()} - $${maxProfit.toLocaleString()}`;
+      riskText.innerText = `$${riskAmount.toLocaleString()} (${lossPercent}%)`;
+      insuranceText.innerText = insuranceOption;
+      strategyText.innerText = strategyDescriptions[currentRisk];
+    }
+
+    rangeSlider.addEventListener('input', updateCalculator);
+
+    tabSafe.addEventListener('click', () => { currentRisk = 'safe'; updateCalculator(); });
+    tabBalanced.addEventListener('click', () => { currentRisk = 'balanced'; updateCalculator(); });
+    tabAggressive.addEventListener('click', () => { currentRisk = 'aggressive'; updateCalculator(); });
+
+    // تشغيل بدئي للحاسبة
+    updateCalculator();
+
+    // ═══════════════════════════════════════
+    // أزرار شريط الجوال (MOBILE DRAWER)
+    // ═══════════════════════════════════════
+    const drawerToggle = document.getElementById('drawer-toggle');
+    const mobileDrawer = document.getElementById('mobile-drawer-menu');
+    const drawerLinks = document.querySelectorAll('.drawer-link');
+
+    drawerToggle.addEventListener('click', () => {
+      mobileDrawer.classList.toggle('open');
+      if(mobileDrawer.classList.contains('open')) {
+        drawerToggle.innerText = "✕";
+      } else {
+        drawerToggle.innerText = "☰";
+      }
+    });
+
+    drawerLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        mobileDrawer.classList.remove('open');
+        drawerToggle.innerText = "☰";
+      });
+    });
+  </script>
+</body>
+</html>
